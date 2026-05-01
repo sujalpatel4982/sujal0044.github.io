@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sujal Patel | Software Engineer</title>
+    
+    <!-- GSAP for Smooth Scrolling -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Spline 3D Viewer -->
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.0.94/build/spline-viewer.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #050505;
+            --text-main: #ffffff;
+            --text-muted: #8892b0;
+            --accent: #00f3ff;
+            --accent-gold: #ffd700;
+            --card-bg: #111116; /* Solid color, NO blur to stop lag */
+        }
+        
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* ------------------ THE BLACKOUT PRELOADER (Kills White Flash) ------------------ */
+        #preloader {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: var(--bg-color);
+            z-index: 999999;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            transition: opacity 0.8s ease-in-out;
+            pointer-events: none;
+        }
+        .loader-text {
+            color: var(--accent); font-family: monospace; font-size: 1.2rem;
+            letter-spacing: 3px; animation: pulse 1s infinite alternate;
+        }
+        @keyframes pulse { 0% { opacity: 0.5; } 100% { opacity: 1; text-shadow: 0 0 15px var(--accent); } }
+
+        /* ------------------ NAVIGATION ------------------ */
+        nav {
+            position: fixed; top: 0; width: 100%;
+            padding: 20px 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(5, 5, 5, 0.95); /* Solidified to stop lag */
+            z-index: 100; box-sizing: border-box;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .logo { font-weight: 800; font-size: 1.5rem; letter-spacing: 2px; color: #fff;}
+        .logo span { color: var(--accent); }
+        .nav-links a {
+            color: var(--text-main); text-decoration: none;
+            margin-left: 30px; font-size: 0.9rem; transition: color 0.3s;
+        }
+        .nav-links a:hover { color: var(--accent); }
+
+        section {
+            min-height: 100vh;
+            padding: 120px 10vw 50px 10vw;
+            display: flex; flex-direction: column; justify-content: center;
+            box-sizing: border-box;
+        }
+
+        /* ------------------ HERO SECTION ------------------ */
+        #hero { display: flex; flex-direction: row; align-items: center; justify-content: space-between; }
+        .hero-content { flex: 1; z-index: 2; }
+        .hero-3d { flex: 1; height: 600px; position: relative; background: transparent; }
+        
+        spline-viewer { background-color: transparent !important; }
+
+        .watermark-cover {
+            position: absolute; bottom: 10px; right: 10px;
+            width: 160px; height: 60px;
+            background-color: var(--bg-color); z-index: 10;
+        }
+
+        h1 { font-size: clamp(3rem, 5vw, 5.5rem); margin: 0; line-height: 1.1; font-weight: 800; }
+        h2 { font-size: clamp(1.5rem, 3vw, 2.5rem); color: var(--text-muted); margin-top: 10px; font-weight: 400; }
+        
+        .highlight { color: var(--accent); text-shadow: 0 0 20px rgba(0, 243, 255, 0.4); }
+
+        .btn {
+            display: inline-block; margin-top: 30px; padding: 15px 40px;
+            background: transparent; color: var(--accent);
+            border: 1px solid var(--accent); border-radius: 5px;
+            font-size: 1rem; text-decoration: none; font-weight: bold;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .btn:hover { background: rgba(0, 243, 255, 0.1); box-shadow: 0 0 20px rgba(0, 243, 255, 0.4); transform: translateY(-2px); }
+
+        /* ------------------ SHARED STYLES ------------------ */
+        .section-title { font-size: 2.5rem; margin-bottom: 40px; position: relative; }
+        .section-title::after { content: ''; display: block; width: 80px; height: 3px; background: var(--accent); margin-top: 15px; border-radius: 5px; }
+        
+        .glass-card {
+            background: var(--card-bg);
+            padding: 40px; border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+        }
+
+        /* ------------------ ABOUT SECTION ------------------ */
+        .about-content { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+        .about-text p { font-size: 1.1rem; line-height: 1.8; color: var(--text-muted); margin-bottom: 20px; }
+        .motivation-box {
+            background: #0a0a0f; border-left: 4px solid var(--accent);
+            padding: 20px; margin-top: 20px; border-radius: 0 10px 10px 0; font-style: italic;
+        }
+
+        /* ------------------ UNIQUE CERTIFICATES SECTION ------------------ */
+        .cert-container { display: grid; grid-template-columns: 1fr; gap: 30px; max-width: 900px; margin: 0 auto; width: 100%; }
+        
+        .cyber-card {
+            position: relative; background: #0a0a0f; border-radius: 15px;
+            padding: 2px; overflow: hidden; z-index: 1; transition: transform 0.3s ease;
+        }
+        .cyber-card::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: conic-gradient(transparent, transparent, transparent, var(--accent), var(--accent-gold), transparent);
+            animation: rotate 4s linear infinite; z-index: -1; opacity: 0; transition: opacity 0.4s ease;
+        }
+        .cyber-card::after { content: ''; position: absolute; inset: 2px; background: #08080c; border-radius: 13px; z-index: -1; }
+        .cyber-card:hover { transform: scale(1.02); }
+        .cyber-card:hover::before { opacity: 1; }
+
+        .cert-content { padding: 30px; }
+        .cert-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .cert-title { color: #fff; margin: 0; font-size: 1.5rem; }
+        .cert-badge { background: rgba(255, 215, 0, 0.1); color: var(--accent-gold); padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; border: 1px solid rgba(255, 215, 0, 0.3); }
+        .cert-org { color: var(--accent); margin: 0 0 15px 0; font-size: 1rem; font-weight: bold; letter-spacing: 1px; }
+
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+
+        /* ------------------ TECH STACK ------------------ */
+        .stack-container { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 30px; }
+        .stack-bubble {
+            width: 110px; height: 110px;
+            background: #111116; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 0.9rem;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            transition: all 0.3s; cursor: default;
+        }
+        .stack-bubble:hover { transform: scale(1.1); border-color: var(--accent); box-shadow: 0 0 20px rgba(0, 243, 255, 0.3); color: var(--accent); }
+
+        /* ------------------ RESPONSIVE ------------------ */
+        @media (max-width: 900px) {
+            #hero, .about-content { flex-direction: column; text-align: center; }
+            .hero-3d { width: 100%; height: 400px; margin-top: 30px;}
+            .section-title::after { margin: 15px auto 0; }
+            nav { padding: 15px 20px; }
+            .nav-links { display: none; }
+            section { padding: 100px 5vw 50px 5vw; }
+            .cert-header { flex-direction: column; align-items: flex-start; gap: 10px;}
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PRELOADER TO HIDE WHITE FLASH -->
+    <div id="preloader">
+        <div class="loader-text">INITIALIZING SYSTEM...</div>
+    </div>
+
+    <nav>
+        <div class="logo">Sujal<span>.</span></div>
+        <div class="nav-links">
+            <a href="#hero">Home</a>
+            <a href="#about">The Journey</a>
+            <a href="#certificates">Credentials</a>
+            <a href="#stack">Tech Stack</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero">
+        <div class="hero-content gs-reveal">
+            <h2 style="color: var(--accent); font-size: 1.2rem; margin-bottom: 15px; letter-spacing: 1px;">HI, MY NAME IS</h2>
+            <h1>Sujal Patel.</h1>
+            <h2>I build <span class="highlight">scalable software.</span></h2>
+            <p style="color: var(--text-muted); max-width: 550px; line-height: 1.7; margin-top: 25px; font-size: 1.1rem;">
+                Computer Science Master's Scholar turning complex problems into elegant, high-performance systems.
+            </p>
+            <button onclick="copyEmail()" class="btn" id="emailBtn">Get In Touch</button>
+        </div>
+        <div class="hero-3d gs-reveal">
+            <spline-viewer url="https://prod.spline.design/pbZ9fbCvfO515iSA/scene.splinecode"></spline-viewer>
+            <div class="watermark-cover"></div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about">
+        <h2 class="section-title gs-reveal">The Journey</h2>
+        <div class="about-content">
+            <div class="about-text gs-reveal">
+                <p>
+                    My story in technology began in India, where I earned my Bachelor's degree in 2025. But I knew that to build systems that scale globally, I had to expand my own world first. 
+                </p>
+                <div class="motivation-box">
+                    "Growth never happens in your comfort zone. Leaving home to pursue my Master of Science in Computer Science at the University of East London wasn't just a geographical move—it was a leap of faith. The success stories I read taught me one thing: your current reality is just the baseline for your next major update."
+                </div>
+                <p style="margin-top: 20px;">
+                    I believe the best software is built with human behavior in mind. By studying psychology alongside complex algorithms, I try to understand the "why" behind human actions to better build the "how" in my code.
+                </p>
+            </div>
+            <div class="glass-card gs-reveal">
+                <h3 style="color: var(--accent); margin-top: 0; font-size: 1.5rem;">My Blueprint</h3>
+                <ul style="color: var(--text-muted); line-height: 2.5; padding-left: 20px; font-weight: 500; font-size: 1.1rem;">
+                    <li>🌍 <strong style="color: #fff;">Global Perspective:</strong> India to the UK</li>
+                    <li>🎓 <strong style="color: #fff;">Current Status:</strong> CS Master's at UEL</li>
+                    <li>🧠 <strong style="color: #fff;">Core Edge:</strong> Tech + Human Psychology</li>
+                    <li>🎵 <strong style="color: #fff;">Fuel:</strong> 100% powered by music</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Certificates Section -->
+    <section id="certificates">
+        <h2 class="section-title gs-reveal" style="margin-bottom: 60px;">Credentials & Milestones</h2>
+        <div class="cert-container">
+            
+            <div class="cyber-card gs-reveal">
+                <div class="cert-content">
+                    <div class="cert-header">
+                        <h3 class="cert-title">AWS Cloud Foundations</h3>
+                        <span class="cert-badge">Verified Graduate</span>
+                    </div>
+                    <p class="cert-org">AMAZON WEB SERVICES (AWS)</p>
+                    <p style="color: var(--text-muted); margin: 0; line-height: 1.6; font-size: 1.05rem;">
+                        Mastered core cloud computing concepts, AWS services, security architecture, and infrastructure deployment to build highly scalable and resilient software environments.
+                    </p>
+                </div>
+            </div>
+
+            <div class="cyber-card gs-reveal">
+                <div class="cert-content">
+                    <div class="cert-header">
+                        <h3 class="cert-title">Deep Learning & Computer Vision</h3>
+                        <span class="cert-badge">Specialization</span>
+                    </div>
+                    <p class="cert-org">MATHWORKS</p>
+                    <p style="color: var(--text-muted); margin: 0; line-height: 1.6; font-size: 1.05rem;">
+                        Completed a comprehensive, multi-course AI pathway encompassing Convolutional Neural Networks (CNNs), Object Detection algorithms, and advanced MATLAB integrations.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Tech Stack Section -->
+    <section id="stack">
+        <h2 class="section-title gs-reveal" style="text-align: center; margin-bottom: 50px;">Technical Arsenal</h2>
+        <div class="stack-container gs-reveal">
+            <div class="stack-bubble">JavaScript</div>
+            <div class="stack-bubble">React</div>
+            <div class="stack-bubble">Node.js</div>
+            <div class="stack-bubble">Python</div>
+            <div class="stack-bubble">C++</div>
+            <div class="stack-bubble">SQL</div>
+            <div class="stack-bubble">Git</div>
+            <div class="stack-bubble">AWS</div>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <script>
+        // 1. Remove Preloader after exactly 2.5 seconds (gives Spline time to load white flash invisibly)
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const preloader = document.getElementById('preloader');
+                preloader.style.opacity = '0';
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                }, 800);
+            }, 2500); 
+        });
+
+        // 2. Interactive Copy Button
+        function copyEmail() {
+            navigator.clipboard.writeText("as.tech08004@gmail.com").then(() => {
+                const btn = document.getElementById("emailBtn");
+                btn.innerText = "Email Copied! ✉️";
+                btn.style.background = "#fff";
+                btn.style.color = "#000";
+                btn.style.boxShadow = "0 0 25px rgba(255,255,255,0.8)";
+                setTimeout(() => {
+                    btn.innerText = "Get In Touch";
+                    btn.style.background = "transparent";
+                    btn.style.color = "var(--accent)";
+                    btn.style.boxShadow = "none";
+                }, 3000);
+            });
+        }
+
+        // 3. Scroll Animations
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.utils.toArray('.gs-reveal').forEach(function(elem) {
+            gsap.fromTo(elem, 
+                { y: 60, opacity: 0 }, 
+                {
+                    y: 0, 
+                    opacity: 1, 
+                    duration: 1, 
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: elem,
+                        start: "top 95%", 
+                        toggleActions: "play none none none"
+                    }
+                }
+            );
+        });
+    </script>
+</body>
+</html>
